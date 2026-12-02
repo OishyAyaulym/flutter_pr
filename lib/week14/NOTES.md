@@ -57,3 +57,17 @@ lost key means a new applicationId and zero users.
     git push --force --all
 
 Collaborators re-clone, and the old key is treated as burned anyway.
+
+## Level 3: One codebase, three environments
+
+Only `lib/core/env.dart` calls `fromEnvironment` (grep prints only that file).
+`main.dart` picks the repository with `Env.useFakes`; `ApiClient` takes `host` from outside.
+
+**Why the developer switch cannot be done with `fromEnvironment`:** it is a `const`,
+baked into the compiled code when the build runs: one value per build, nobody can change
+it in the running app. A tester picking a host at runtime needs a variable: a value in
+`shared_preferences`, changed by the user.
+
+**Why it must never be visible in a release build:** a runtime host is a plain value on
+the phone, so any user could point the app at another server and send it the token and
+the data. It is gated with `if (kDebugMode)`, which the compiler removes from release.
