@@ -27,3 +27,33 @@ so this experiment only works on Android.
 
 **Other fix needed:** `compileSdk = 37` in `build.gradle.kts`, because the
 `permission_handler_android` plugin requires compiling against Android SDK 37.
+
+## Level 2: A key you never commit
+
+`.gitignore` (`*.jks`, `*.keystore`, `android/key.properties`, `env/*.local.json`) was
+committed before the key existed. The keystore is `~/upload-keystore.jks`, outside the
+project; backup: <куда ты его скопировала>.
+
+Release signature (`apksigner verify --print-certs app-release.apk`):
+
+    Signer #1 certificate DN: CN=Ayaulym, OU=Student, O=KBTU, L=Almaty, ST=Almaty, C=KZ
+
+My first release build was signed with `CN=Android Debug`: Gradle still had
+`getByName("debug")` and the build succeeded anyway, so a green build proves nothing
+about the key. `keytool -printcert -jarfile` says "Not a signed jar file" because the
+APK has only v2/v3 signatures; `apksigner` reads them.
+
+**If I had committed the key and applicationId:** a classmate could sign their own APK
+with my key and my applicationId; Android would accept it as an update of my app,
+because the key proves "same author".
+
+**Play App Signing:** my key becomes only the upload key. Google keeps the final signing
+key and can reset a lost or leaked upload key, so users notice nothing. Without it a
+lost key means a new applicationId and zero users.
+
+**Scrubbing a file from history** (deleting it in a new commit is not enough):
+
+    git filter-repo --path android/key.properties --path upload-keystore.jks --invert-paths
+    git push --force --all
+
+Collaborators re-clone, and the old key is treated as burned anyway.
