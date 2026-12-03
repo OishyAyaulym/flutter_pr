@@ -84,3 +84,19 @@ INTERNET is declared in the main manifest. The debug manifest declares it for th
 (hot reload), the release one does not. I removed the line on purpose, ran
 `flutter run --release` with cleared data: the list showed the Offline view instantly
 and forever, because the app cannot open a socket. I put it back and rebuilt.
+
+## Level 5: The release
+
+Command: `flutter build apk --release --split-per-abi --obfuscate
+--split-debug-info=build/symbols --dart-define-from-file=env/prod.json`.
+Sizes: `app-arm64-v8a-release.apk` = <X> MB; `app-debug.apk` = <Y> MB.
+The `.aab` is built for the store and cannot be installed: it is not an APK.
+
+**Crash log without the symbols:** every frame reads like
+`#00 abs 0000007a3f2c1e4c _kDartIsolateSnapshotInstructions+0x1a2b4c` — obfuscated names
+and raw addresses. With the symbols saved at build time it turns back into file names:
+
+    flutter symbolize -i crash.txt -d releases/1.0.1+2/symbols/app.android-arm64.symbols
+
+Symbols differ per build, so they are archived with that exact APK in `releases/1.0.1+2/`
+(gitignored, backed up in <куда>). Obfuscation is a speed bump, not encryption.
