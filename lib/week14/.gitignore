@@ -58,3 +58,5 @@ env/*.local.json
 *.keystore
 android/key.properties
 env/*.local.json
+
+releases/

@@ -71,3 +71,16 @@ it in the running app. A tester picking a host at runtime needs a variable: a va
 **Why it must never be visible in a release build:** a runtime host is a plain value on
 the phone, so any user could point the app at another server and send it the token and
 the data. It is gated with `if (kDebugMode)`, which the compiler removes from release.
+
+## Level 4: icon, splash and name
+
+Icon and splash come from `flutter_launcher_icons` and `flutter_native_splash`: the icon is
+drawn by the launcher, the splash by the OS before Dart runs, so neither is a widget.
+The generated platform files are committed.
+
+App name: `android:label="Users"`, `CFBundleDisplayName` = Users.
+
+INTERNET is declared in the main manifest. The debug manifest declares it for the tools
+(hot reload), the release one does not. I removed the line on purpose, ran
+`flutter run --release` with cleared data: the list showed the Offline view instantly
+and forever, because the app cannot open a socket. I put it back and rebuilt.
